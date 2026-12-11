@@ -1,0 +1,152 @@
+<!-- ============ OPENING: filmed envelope → sink into the seal ============ -->
+<div id="splash" role="dialog" aria-label="Sealed invitation">
+  <div class="vf"><div class="st">
+    <video id="sv" src="assets/splash.mp4" poster="assets/poster.jpg" playsinline muted preload="auto"></video>
+    <div class="sealglow"></div>
+  </div></div>
+  <div class="dust" id="dust"></div>
+  <button id="tap" aria-label="Open the invitation"><span class="tapl">Tap the seal to open</span></button>
+  <button id="skip">Skip</button>
+</div>
+<div id="bloom" aria-hidden="true"></div>
+
+<div id="smooth-wrapper"><div id="smooth-content">
+<main>
+
+<!-- 1 · HERO -->
+<section class="s hero" id="hero">
+  <p class="cap h-in">Together with their families</p>
+  <div class="arch" id="heroArch">
+    <svg viewBox="0 -24 200 324" preserveAspectRatio="none" role="img" aria-label="A bride and groom walking hand in hand through a palace courtyard lined with pastel flowers">
+      <defs><clipPath id="clipHero"><path d="@ARCH@"/></clipPath></defs>
+      <g clip-path="url(#clipHero)"><g class="arch-pic"><image href="assets/hero.jpg" x="-14" y="-40" width="228" height="352" preserveAspectRatio="xMidYMid slice"/></g></g>
+      <path class="arch-out" d="@ARCH@" fill="none" stroke="#B08A4E" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+      <path d="@ARCH@" transform="translate(5 5.5) scale(.95 .965)" fill="none" stroke="#FFF8EC" stroke-opacity=".9" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+  <h1 class="names" id="names"><span class="fit foil">Prabhsimran</span><span class="amp foil">&amp;</span><span class="fit foil">Aarzoo</span></h1>
+  <p class="it h-in">are getting married</p>
+  <a class="scroll h-in" href="#date"><span class="foil">Scroll down</span><svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v18M1 13l6 6 6-6" fill="none" stroke="#B08A4E" stroke-width="1"/></svg></a>
+</section>
+
+<!-- 2 · THE DATE -->
+<section class="s date" id="date">
+  <h2 class="foil">The Date</h2>
+  <p class="spark" id="hint" data-rv>Scratch to reveal the date</p>
+  <div class="squares" data-rv>
+    <div class="sq"><b>31</b><canvas aria-label="Scratch to reveal the day"></canvas><small>Day</small></div>
+    <div class="sq"><b class="w">January</b><canvas aria-label="Scratch to reveal the month"></canvas><small>Month</small></div>
+    <div class="sq"><b>2027</b><canvas aria-label="Scratch to reveal the year"></canvas><small>Year</small></div>
+  </div>
+  <div class="date-after">
+    <button class="link" id="revealAll">Reveal all</button>
+    <div class="when" id="when">
+      <p class="it">Sunday, the thirty-first of January<br>from half past seven in the evening</p>
+      <a class="pill" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Prabhsimran%20%26%20Aarzoo%20%E2%80%94%20Wedding&amp;dates=20270131T140000Z/20270131T183000Z&amp;location=The%20Ivory%20Courtyard%2C%20Zirakpur&amp;details=With%20love%2C%20from%20both%20families">Add to calendar</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · INVITATION ARCH -->
+<section class="s invite" id="invite">
+  <div class="inv">
+    <svg class="inv-ln" viewBox="0 -24 200 324" preserveAspectRatio="none" aria-hidden="true">
+      <path class="inv-fill" d="@ARCH@" fill="rgba(255,253,250,.78)"/>
+      <path class="inv-draw" d="@ARCH@" fill="none" stroke="#B08A4E" stroke-width=".6"/>
+      <path class="inv-draw" d="@ARCH@" transform="translate(6 6.5) scale(.94 .958)" fill="none" stroke="#D9C29A" stroke-width=".42"/>
+    </svg>
+    <div class="inv-tx">
+      <p class="cap">You are invited to<br>the wedding of</p>
+      <p class="nm"><span class="fit foil">Prabhsimran</span></p>
+      <p class="it">son of Harjinder &amp; Manpreet</p>
+      <p class="with foil">with</p>
+      <p class="nm"><span class="fit foil">Aarzoo</span></p>
+      <p class="it">daughter of Gurpreet &amp; Rajwinder</p>
+    </div>
+  </div>
+  <div class="dear">
+    <h2 class="foil">Dear Family &amp; Friends</h2>
+    <p class="txt" data-lines>Some days are meant to be shared. Join us for four days of colour, music, laughter and love as two families become one.</p>
+  </div>
+</section>
+
+<!-- 4 · TIMELINE -->
+<section class="s tl-s" id="events">
+  <h2 class="foil">The Celebrations</h2>
+  <p class="it" data-rv>29 January — 1 February 2027</p>
+  <div class="tl" id="tl">
+    <div class="tl-track"><div class="tl-fill" id="tlfill"></div></div>
+    <!-- steps injected from data in js -->
+  </div>
+</section>
+
+<!-- 5 · COUNTDOWN -->
+<section class="s cd-s" id="countdown">
+  <div class="petals" id="petals" aria-hidden="true"></div>
+  <h2 class="foil">The Celebration Begins</h2>
+  <div class="cd" id="cd" data-rv></div>
+</section>
+
+<!-- 6 · VENUE -->
+<section class="s venue" id="venue">
+  <h2 class="foil">Location</h2>
+  <p class="cap" data-rv>The Ivory Courtyard</p>
+  <p class="it" data-rv>Zirakpur – Patiala Highway, Zirakpur, Punjab</p>
+  <div class="arch venue-arch" data-pic>
+    <svg viewBox="0 -24 200 324" preserveAspectRatio="none" role="img" aria-label="An ivory marble palace courtyard at dusk with a reflecting pool and pastel florals">
+      <defs><clipPath id="clipVenue"><path d="@ARCH@"/></clipPath></defs>
+      <g clip-path="url(#clipVenue)"><g class="arch-pic"><image href="assets/venue.jpg" x="-140" y="-40" width="480" height="352" preserveAspectRatio="xMidYMid slice"/></g></g>
+      <path d="@ARCH@" fill="none" stroke="#B08A4E" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+      <path d="@ARCH@" transform="translate(5 5.5) scale(.95 .965)" fill="none" stroke="#FFF8EC" stroke-opacity=".9" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+  <a class="pill" data-rv href="https://www.google.com/maps/search/?api=1&amp;query=The%20Ivory%20Courtyard%20Zirakpur" target="_blank" rel="noopener">Open in Maps</a>
+</section>
+
+<!-- 7 · RSVP -->
+<section class="s rsvp" id="rsvp">
+  <h2 class="foil">Kindly Reply</h2>
+  <p class="it" data-rv>by 10 January 2027</p>
+  <form id="f" novalidate data-rv>
+    <label class="lb" for="nm">Your name</label>
+    <input type="text" id="nm" autocomplete="name" placeholder="Full name">
+    <span class="lb">Will you join us?</span>
+    <div class="opts">
+      <label><input type="radio" name="att" value="Joyfully accepts" checked><span>Joyfully accept</span></label>
+      <label><input type="radio" name="att" value="Regretfully declines"><span>Regretfully decline</span></label>
+    </div>
+    <span class="lb">Number of guests</span>
+    <div class="stepper" role="group" aria-label="Number of guests">
+      <button type="button" id="gMinus" aria-label="Fewer guests">−</button>
+      <output id="gs" aria-live="polite">2</output>
+      <button type="button" id="gPlus" aria-label="More guests">+</button>
+    </div>
+    <span class="lb">Celebrations you'll attend</span>
+    <div class="opts" id="evc"></div>
+    <label class="lb" for="msg">A wish for the couple</label>
+    <textarea id="msg" rows="2" placeholder="Optional"></textarea>
+    <p class="err" id="er" aria-live="polite"></p>
+    <button class="pill solid" type="submit">Send RSVP</button>
+  </form>
+  <div class="ty" id="ty" hidden>
+    <p class="big foil">Thank you</p>
+    <p class="txt" id="tyt"></p>
+    <a class="pill solid" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+    <div class="ty-row"><button class="link" id="cp" type="button">Copy message</button><button class="link" id="ed" type="button">Edit reply</button></div>
+  </div>
+</section>
+
+<!-- 8 · CLOSING -->
+<footer class="s closing">
+  <img class="garland" src="assets/garland.jpg" alt="" data-rv>
+  <p class="big foil">With Love</p>
+  <p class="cap" data-rv>Prabhsimran &amp; Aarzoo</p>
+  <div class="ct" data-rv>
+    <a href="tel:+919876543210"><i>Harjinder, groom's family</i>+91 98765 43210</a>
+    <a href="tel:+919814012345"><i>Gurpreet, bride's family</i>+91 98140 12345</a>
+  </div>
+  <p class="demo">Sample details for design review — final names, venues and timings will be added once the design is approved.</p>
+</footer>
+
+</main>
+</div></div>

@@ -1,2 +1,2 @@
-import Invitation from '@/components/Invitation';
+import Invitation from './Invitation';
 export default function Page() { return <Invitation />; }

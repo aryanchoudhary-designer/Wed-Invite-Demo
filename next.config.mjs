@@ -1,2 +1,3 @@
 /** @type {import('next').NextConfig} */
-export default { reactStrictMode: true };
+// Strict mode off: the invitation initialises GSAP once on the real DOM.
+export default { reactStrictMode: false };
