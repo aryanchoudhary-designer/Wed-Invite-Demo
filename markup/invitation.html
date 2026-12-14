@@ -1,8 +1,10 @@
 <!-- ============ OPENING: filmed envelope → sink into the seal ============ -->
 <div id="splash" role="dialog" aria-label="Sealed invitation">
   <div class="vf"><div class="st">
-    <video id="sv" src="assets/splash.mp4" poster="assets/poster.jpg" playsinline muted preload="auto"></video>
-    <div class="sealglow"></div>
+    <video id="sv" src="assets/opening.mp4" poster="assets/envelope.jpg" playsinline muted preload="auto"></video>
+    <img class="still" id="still" src="assets/envelope.jpg" alt="">
+    <div class="fglow" id="fglow"><i class="fg-gold"></i><i class="fg-sheen"></i><i class="fg-edge"></i></div>
+    <div class="openlight"></div>
   </div></div>
   <div class="dust" id="dust"></div>
   <button id="tap" aria-label="Open the invitation"><span class="tapl">Tap the seal to open</span></button>
@@ -16,13 +18,17 @@
 <!-- 1 · HERO -->
 <section class="s hero" id="hero">
   <p class="cap h-in">Together with their families</p>
+  <div class="arch-wrap" id="heroWrap">
+  <span class="spr spr-hl"><img src="assets/f-rose.png" alt=""></span>
+  <span class="spr spr-hr"><img src="assets/f-rose.png" alt=""></span>
   <div class="arch" id="heroArch">
     <svg viewBox="0 -24 200 324" preserveAspectRatio="none" role="img" aria-label="A bride and groom walking hand in hand through a palace courtyard lined with pastel flowers">
       <defs><clipPath id="clipHero"><path d="@ARCH@"/></clipPath></defs>
-      <g clip-path="url(#clipHero)"><g class="arch-pic"><image href="assets/hero.jpg" x="-14" y="-40" width="228" height="352" preserveAspectRatio="xMidYMid slice"/></g></g>
+      <g clip-path="url(#clipHero)"><g class="arch-pic"><image href="assets/hero.jpg" x="-16" y="-62" width="232" height="394" preserveAspectRatio="xMidYMid slice"/></g></g>
       <path class="arch-out" d="@ARCH@" fill="none" stroke="#B08A4E" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
       <path d="@ARCH@" transform="translate(5 5.5) scale(.95 .965)" fill="none" stroke="#FFF8EC" stroke-opacity=".9" stroke-width=".8" vector-effect="non-scaling-stroke"/>
     </svg>
+  </div>
   </div>
   <h1 class="names" id="names"><span class="fit foil">Prabhsimran</span><span class="amp foil">&amp;</span><span class="fit foil">Aarzoo</span></h1>
   <p class="it h-in">are getting married</p>
@@ -50,6 +56,8 @@
 <!-- 3 · INVITATION ARCH -->
 <section class="s invite" id="invite">
   <div class="inv">
+    <span class="spr spr-il"><img src="assets/f-eucalyptus.png" alt=""></span>
+    <span class="spr spr-ir"><img src="assets/f-wild.png" alt=""></span>
     <svg class="inv-ln" viewBox="0 -24 200 324" preserveAspectRatio="none" aria-hidden="true">
       <path class="inv-fill" d="@ARCH@" fill="rgba(255,253,250,.78)"/>
       <path class="inv-draw" d="@ARCH@" fill="none" stroke="#B08A4E" stroke-width=".6"/>
@@ -92,13 +100,17 @@
   <h2 class="foil">Location</h2>
   <p class="cap" data-rv>The Ivory Courtyard</p>
   <p class="it" data-rv>Zirakpur – Patiala Highway, Zirakpur, Punjab</p>
+  <div class="venue-wrap">
+  <span class="spr spr-vl"><img src="assets/f-lilac.png" alt=""></span>
+  <span class="spr spr-vr"><img src="assets/f-ranunculus.png" alt=""></span>
   <div class="arch venue-arch" data-pic>
     <svg viewBox="0 -24 200 324" preserveAspectRatio="none" role="img" aria-label="An ivory marble palace courtyard at dusk with a reflecting pool and pastel florals">
       <defs><clipPath id="clipVenue"><path d="@ARCH@"/></clipPath></defs>
-      <g clip-path="url(#clipVenue)"><g class="arch-pic"><image href="assets/venue.jpg" x="-140" y="-40" width="480" height="352" preserveAspectRatio="xMidYMid slice"/></g></g>
+      <g clip-path="url(#clipVenue)"><g class="arch-pic"><image href="assets/venue.jpg" x="-150" y="-62" width="500" height="394" preserveAspectRatio="xMidYMid slice"/></g></g>
       <path d="@ARCH@" fill="none" stroke="#B08A4E" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
       <path d="@ARCH@" transform="translate(5 5.5) scale(.95 .965)" fill="none" stroke="#FFF8EC" stroke-opacity=".9" stroke-width=".8" vector-effect="non-scaling-stroke"/>
     </svg>
+  </div>
   </div>
   <a class="pill" data-rv href="https://www.google.com/maps/search/?api=1&amp;query=The%20Ivory%20Courtyard%20Zirakpur" target="_blank" rel="noopener">Open in Maps</a>
 </section>
@@ -138,7 +150,7 @@
 
 <!-- 8 · CLOSING -->
 <footer class="s closing">
-  <img class="garland" src="assets/garland.jpg" alt="" data-rv>
+  <img class="garland" src="assets/garland.png" alt="" width="1133" height="422">
   <p class="big foil">With Love</p>
   <p class="cap" data-rv>Prabhsimran &amp; Aarzoo</p>
   <div class="ct" data-rv>
