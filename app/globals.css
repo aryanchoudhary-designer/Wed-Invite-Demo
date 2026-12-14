@@ -206,7 +206,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:var(--gold)}
 .wash{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 50%,#FFFEFA 0,#FFF8EC 45%,#F8EFE1 100%)}
 
 /* light circling the wax seal while it waits to be tapped */
-.halo{position:absolute;left:45.7%;top:50.1%;width:41%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:2;opacity:0;animation:haloIn 1.4s .6s ease forwards;transition:opacity .7s ease}
+.halo{position:absolute;left:46.6%;top:49.5%;width:30.5%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:2;opacity:0;animation:haloIn 1.4s .6s ease forwards;transition:opacity .7s ease}
 .halo i{position:absolute;inset:0;border-radius:50%}
 .halo .ring{background:rgba(214,182,122,.32);-webkit-mask:radial-gradient(closest-side,transparent 92%,#000 95.5%,transparent 99%);mask:radial-gradient(closest-side,transparent 92%,#000 95.5%,transparent 99%)}
 .halo .orbit{background:conic-gradient(from 0deg,rgba(226,190,120,0) 0 52%,rgba(222,186,116,.35) 74%,rgba(240,212,150,.85) 92%,#FFF8E6 99%,rgba(255,248,230,0) 100%);-webkit-mask:radial-gradient(closest-side,transparent 90%,#000 94.5%,#000 96.5%,transparent 100%);mask:radial-gradient(closest-side,transparent 90%,#000 94.5%,#000 96.5%,transparent 100%);filter:drop-shadow(0 0 3px rgba(255,232,180,.9)) drop-shadow(0 0 8px rgba(236,200,130,.5));animation:orbit 3.6s linear infinite}
