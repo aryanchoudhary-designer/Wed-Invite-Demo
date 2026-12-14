@@ -95,7 +95,7 @@ h2{font:400 clamp(46px,12.5vw,64px)/1.2 var(--script);margin:0;text-wrap:balance
 .hero{min-height:100svh;display:grid;justify-items:center;align-content:center;padding:clamp(48px,8svh,80px) 20px 36px}
 .arch{position:relative;perspective:900px}
 .arch>svg{display:block;width:100%;height:100%;overflow:visible}
-.arch-wrap,.venue-wrap{position:relative;margin:28px auto 0;width:min(72vw,330px,calc((100svh - 400px)*.62))}
+.arch-wrap,.venue-wrap{position:relative;margin:28px auto 0;width:min(72vw,330px,calc((100svh - 500px)*.62))}
 .venue-wrap{width:min(72vw,330px);margin-top:34px}
 .hero .arch,.venue-arch{width:100%;aspect-ratio:200/324;margin:0}
 /* watercolour sprays tucked at the base of each arch — whole illustrations, never cropped */
@@ -107,7 +107,7 @@ h2{font:400 clamp(46px,12.5vw,64px)/1.2 var(--script);margin:0;text-wrap:balance
 .spr-ir{width:26%;right:-2%;bottom:-3%;transform:rotate(10deg)}
 .spr-vl{width:32%;left:-8%;bottom:-4%;transform:rotate(-10deg)}
 .spr-vr{width:28%;right:-6%;bottom:-3%;transform:rotate(12deg)}
-.names{display:grid;justify-items:center;width:100%;max-width:560px;margin:14px 0 0;font:400 clamp(58px,15.5vw,88px)/1.08 var(--script);position:relative}
+.names{display:grid;justify-items:center;width:100%;max-width:560px;margin:clamp(48px,13vw,64px) 0 0;font:400 clamp(58px,15.5vw,88px)/1.08 var(--script);position:relative}
 .names .amp{font-size:.5em;line-height:1;margin:-.1em 0 -.05em}
 .hero .names::before{content:"";position:absolute;inset:-6% -4% 30%;background:radial-gradient(60% 55% at 50% 45%,rgba(251,247,241,.92),rgba(251,247,241,0) 75%);z-index:-1}
 .scroll{display:grid;justify-items:center;gap:4px;margin-top:20px;font:400 28px/1.2 var(--script);text-decoration:none}
