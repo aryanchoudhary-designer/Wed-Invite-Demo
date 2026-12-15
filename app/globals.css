@@ -60,7 +60,7 @@ h2{font:400 clamp(46px,12.5vw,64px)/1.2 var(--script);margin:0;text-wrap:balance
 #splash{position:fixed;inset:0;z-index:50;overflow:hidden;background:#E6DDD1;transition:opacity 1s ease,visibility 1s}
 #splash.gone{visibility:hidden}
 .vf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,56.25svh);height:max(100svh,177.78vw);overflow:hidden}
-@media (min-aspect-ratio:3/4){#splash{background:radial-gradient(70% 90% at 50% 50%,#F1EAE0,#D8CBBB)}.vf{width:calc(100svh*9/16);height:100svh;box-shadow:0 30px 90px rgba(90,60,40,.28)}}
+@media (min-aspect-ratio:3/4){#splash{background:radial-gradient(70% 90% at 50% 50%,#F1EAE0,#D8CBBB)}.vf{width:calc(100svh*9/16);height:100svh}}
 .st{position:absolute;inset:0;transform:scale(1.06);transform-origin:50% 50%;will-change:transform,filter}
 #sv,.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .still{transition:opacity .25s linear}.playing .still{opacity:0}
@@ -222,14 +222,48 @@ input:focus,textarea:focus{outline:none;border-bottom-color:var(--gold)}
 .st3d{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
 .is3d .st3d{opacity:1}
 /* the film is only a fallback now: it stays hidden unless 3D is unavailable */
-#splash .vf{opacity:0;transition:opacity .6s ease}
-#splash.film .vf{opacity:1}
-#splash:not(.film):not(.is3d) .tapl{visibility:hidden}
+#splash .vf{opacity:0;transition:opacity .9s ease}
 .pre{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:22px;background:#F6F1EA;transition:opacity .9s ease;pointer-events:none}
-.is3d .pre,.film .pre{opacity:0}
+
 .pre-m{font:400 54px/1 var(--script);color:#B8955A;letter-spacing:.02em;animation:preb 2.4s ease-in-out infinite}
 .pre-m i{font-style:normal;font-size:.62em;margin:0 .08em}
 .pre-bar{display:block;width:96px;height:1px;background:rgba(184,149,90,.22);overflow:hidden}
 .pre-bar i{display:block;height:100%;width:100%;background:#B8955A;transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
 @keyframes preb{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.pre-m{animation:none}}
+
+/* ================= OPENING: the photographed envelope in CSS 3D ================= */
+.vf{overflow:visible}
+.ce{position:absolute;inset:0}
+.ce-pocket{z-index:0}.ce-card{z-index:1}.sh-bottom{z-index:2}.f-bottom{z-index:3}.sh-top{z-index:4}.f-top{z-index:5}.sh-right{z-index:6}.f-right{z-index:7}.sh-left{z-index:8}.f-left{z-index:9}
+.ce-card.up{z-index:12}
+.ce>*{position:absolute;inset:0}
+.ce-pocket{background:url(/assets/env/liner.jpg) 0 0/24% auto;box-shadow:inset 0 0 6vh rgba(70,45,35,.22),.4vh 1.4vh 3.2vh rgba(70,45,30,.22),0 .2vh .5vh rgba(70,45,30,.18)}
+.ce-card{inset:auto;left:8%;width:84%;top:9.15%;height:81.7%;transform-style:preserve-3d}
+.ce-card img{display:block;width:100%;height:100%}
+.ce-card .glint{position:absolute;inset:0;-webkit-mask:url(/assets/env/card-foil.webp) 0 0/100% 100%;mask:url(/assets/env/card-foil.webp) 0 0/100% 100%;background:linear-gradient(105deg,transparent 42%,rgba(255,246,220,.95) 50%,transparent 58%) 0 0/300% 100% no-repeat;background-position:120% 0;mix-blend-mode:screen}
+.ce-card .csh{position:absolute;inset:3% 2%;background:#3f2a1d;filter:blur(6px);opacity:0;z-index:-1}
+.ce-flap{transform-style:preserve-3d}
+.f-left{transform-origin:0 50%}.f-right{transform-origin:100% 50%}.f-top{transform-origin:50% 0}.f-bottom{transform-origin:50% 100%}
+.ce-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.ce-face .shade{position:absolute;inset:0}
+.ce-face.back{background:url(/assets/env/liner.jpg) 0 0/24% auto}
+.f-left .back,.f-right .back{transform:rotateY(180deg)}.f-top .back,.f-bottom .back{transform:rotateX(180deg)}
+.ce-seal{position:absolute;left:26.11%;top:38.59%;width:41.67%;height:auto;right:auto;bottom:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden;filter:drop-shadow(.3vh .5vh .5vh rgba(70,45,30,.28)) drop-shadow(0 .1vh .15vh rgba(70,45,30,.3))}
+.ce-sh{transform-origin:0 0;pointer-events:none;opacity:.26;filter:blur(2px)}
+.ce-sh i{position:absolute;inset:0;background:#46301f}
+.f-left .front{background:url(/assets/env/flap-left.jpg) 0 0/100% 100%;clip-path:polygon(0.00% 0.00%,4.44% 0.00%,53.47% 50.16%,4.58% 100.00%,0.00% 100.00%)}
+.f-left .back{clip-path:polygon(100.00% 0.00%,95.56% 0.00%,46.53% 50.16%,95.42% 100.00%,100.00% 100.00%)}
+.sh-left i{clip-path:polygon(0.00% 0.00%,4.44% 0.00%,53.47% 50.16%,4.58% 100.00%,0.00% 100.00%)}
+.f-right .front{background:url(/assets/env/flap-right.jpg) 0 0/100% 100%;clip-path:polygon(95.56% 0.00%,100.00% 0.00%,100.00% 100.00%,95.00% 100.00%,43.89% 50.23%)}
+.f-right .back{clip-path:polygon(4.44% 0.00%,0.00% 0.00%,0.00% 100.00%,5.00% 100.00%,56.11% 50.23%)}
+.sh-right i{clip-path:polygon(95.56% 0.00%,100.00% 0.00%,100.00% 100.00%,95.00% 100.00%,43.89% 50.23%)}
+.f-top .front{background:url(/assets/env/flap-top.jpg) 0 0/100% 100%;clip-path:polygon(0.00% 0.00%,100.00% 0.00%,49.44% 46.88%)}
+.f-top .back{clip-path:polygon(0.00% 100.00%,100.00% 100.00%,49.44% 53.12%)}
+.sh-top i{clip-path:polygon(0.00% 0.00%,100.00% 0.00%,49.44% 46.88%)}
+.f-bottom .front{background:url(/assets/env/flap-bottom.jpg) 0 0/100% 100%;clip-path:polygon(0.00% 100.00%,100.00% 100.00%,49.44% 53.91%)}
+.f-bottom .back{clip-path:polygon(0.00% 0.00%,100.00% 0.00%,49.44% 46.09%)}
+.sh-bottom i{clip-path:polygon(0.00% 100.00%,100.00% 100.00%,49.44% 53.91%)}
+#splash.ready .vf{opacity:1}
+.ready .pre{opacity:0}
+#splash:not(.ready) .tapl{visibility:hidden}
