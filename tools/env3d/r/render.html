@@ -75,9 +75,9 @@ const cardShape = new THREE.Shape(); {
 const cardGeo = new THREE.ExtrudeGeometry(cardShape, { depth: .0035, bevelEnabled: false });
 { const p = cardGeo.attributes.position, uv = cardGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / CW + .5, p.getY(i) / CH + .5); }
 const card = new THREE.Group();
-const cardBody = new THREE.Mesh(cardGeo, [new THREE.MeshStandardMaterial({ map: T('card.jpg'), bumpMap: T('card-h.jpg', false), bumpScale: 1.5, roughness: .92 }), new THREE.MeshStandardMaterial({ color: 0xEFE7DA, roughness: 1 })]);
+const cardBody = new THREE.Mesh(cardGeo, [new THREE.MeshStandardMaterial({ map: T('card2.jpg'), bumpMap: T('card2-h.jpg', false), bumpScale: 1.3, roughness: .9 }), new THREE.MeshStandardMaterial({ color: 0xEFE7DA, roughness: 1 })]);
 cardBody.castShadow = cardBody.receiveShadow = true; card.add(cardBody);
-const ft = T('card-foil.jpg', false);
+const ft = T('card2-foil.jpg', false);
 const foil = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.MeshStandardMaterial({ color: 0xDCBC82, metalness: 1, roughness: .3, alphaMap: ft, alphaTest: .5, bumpMap: ft, bumpScale: 1.1, envMap: env, envMapIntensity: 1.15 }));
 foil.position.z = .0035 + .0002; card.add(foil);
 card.position.z = .0008; scene.add(card);
@@ -102,7 +102,7 @@ for (const [k, f] of Object.entries(FL)) {
   f.geo = geo; f.rest = rest; f.theta = f.r0; f.bend = 0;
   f.D = Math.max(...Array.from({ length: p.count }, (_, i) => (rest[i * 2] - f.hinge[0]) * f.out[0] + (rest[i * 2 + 1] - f.hinge[1]) * f.out[1]));
   const amap = T('hm-' + k + '.png', false);
-  const front = new THREE.MeshStandardMaterial({ map: T('h-' + k + '.jpg'), bumpMap: T('hb-' + k + '.jpg', false), bumpScale: 2.6, alphaMap: amap, alphaTest: .5, roughness: .84, emissive: 0xF0C878 });
+  const front = new THREE.MeshStandardMaterial({ map: T('h-' + k + '.jpg'), bumpMap: T('hb-' + k + '.jpg', false), bumpScale: 2.6, alphaMap: amap, alphaTest: .5, roughness: .84, emissive: 0xFFD99A, envMap: env, envMapIntensity: .9 });
   front.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRest; varying vec2 vRest;')
@@ -111,13 +111,25 @@ for (const [k, f] of Object.entries(FL)) {
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec2 muv = vec2((vRest.x + ${(EW / 2).toFixed(4)}) / ${EW.toFixed(4)}, (vRest.y + ${(EH / 2).toFixed(4)}) / ${EH.toFixed(4)});
         float relief = texture2D(bumpMap, vBumpMapUv).r;
-        float gm = texture2D(uMask, muv).a * smoothstep(.34, .78, relief);   // light catches the raised petals only, like gold leaf
+        vec2 px = vec2(1.0 / 1440.0, 1.0 / 2560.0) * 1.6;
+        float rx = texture2D(bumpMap, vBumpMapUv + vec2(px.x, 0.)).r - texture2D(bumpMap, vBumpMapUv - vec2(px.x, 0.)).r;
+        float ry = texture2D(bumpMap, vBumpMapUv + vec2(0., px.y)).r - texture2D(bumpMap, vBumpMapUv - vec2(0., px.y)).r;
+        float ridge = smoothstep(.05, .32, length(vec2(rx, ry)));                       // the outlines of every petal and leaf
+        float inMask = texture2D(uMask, muv).a;
+        float motif = inMask * smoothstep(.30, .62, relief);
+        float gm = motif;   // light catches the raised petals only, like gold leaf
         float dd = distance(vRest, vec2(${X(338).toFixed(4)}, ${Y(644).toFixed(4)}));
-        float reach = smoothstep(uReach, uReach - .18, dd);
+        float reach = smoothstep(uReach, uReach - .26, dd);
         float sheen = exp(-pow((vRest.y + vRest.x * .35 - uSheen) / .08, 2.0));
         float gl = gm * uGold * reach;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .66, .33), gl * .62);`)
-      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance = emissive * gl * (.16 + .9 * sheen);`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .67, .36), clamp(gl, 0., 1.));`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        metalnessFactor = mix(metalnessFactor, 1.0, clamp(gl, 0., 1.));`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, .22, clamp(gl, 0., 1.));`)
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+        iblIrradiance *= clamp(gl, 0., 1.); radiance *= mix(.08, 1., clamp(gl, 0., 1.));`)
+      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance = emissive * gl * (.12 + 2.2 * sheen) + emissive * ridge * inMask * reach * uGold * .5;`);
   };
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: amap, alphaTest: .5 });
   const back = linerMat(w, h, { alphaMap: amap, alphaTest: .5, side: THREE.BackSide });
@@ -212,28 +224,29 @@ function poseEdges(f) {
 }
 for (const f of Object.values(FL)) { pose(f); poseEdges(f); }
 
-/* the real wax seal: its photographed outline, raised with a rounded edge, photographed face on top */
-const outline = await (await fetch('seal-outline.json')).json();
-const sx = X(338), sy = Y(644);
-const ws = new THREE.Shape(outline.map(([a, b]) => new THREE.Vector2(X(a) - sx, Y(b) - sy)));
-const sealGeo = new THREE.ExtrudeGeometry(ws, { depth: .004, bevelEnabled: true, bevelThickness: .009, bevelSize: .007, bevelSegments: 8, curveSegments: 1 });
-{ // planar uv from the photographed seal (crop 188,494 size 300)
-  const p = sealGeo.attributes.position, uv = sealGeo.attributes.uv;
-  for (let i = 0; i < p.count; i++) { const px = (p.getX(i) + sx) / K + 360, py = 640 - (p.getY(i) + sy) / K; uv.setXY(i, (px - 188) / 300, 1 - (py - 494) / 300); }
-}
-const sealTex = T('seal.webp');
-const seal = new THREE.Mesh(sealGeo, new THREE.MeshPhysicalMaterial({ map: sealTex, roughness: .42, clearcoat: .55, clearcoatRoughness: .3 }));
-seal.castShadow = true; seal.receiveShadow = true; scene.add(seal);
+/* a modelled wax seal: smooth hand-poured rim, glossy wax, raised inner ring, engraved metal-gold monogram */
+const sx = X(338), sy = Y(644), SR = 124 * K, RIN = 90 * K;
+const seal = new THREE.Group(); scene.add(seal);
+const ws = new THREE.Shape();
+for (let i = 0; i <= 260; i++) { const a = i / 260 * Math.PI * 2, r = SR * (.955 + .026 * Math.sin(a * 9 + .5) + .011 * Math.sin(a * 17 + 1.1) + .005 * Math.sin(a * 31 + 2.3));
+  i ? ws.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ws.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+const wn = document.createElement('canvas'); wn.width = wn.height = 256; { const x = wn.getContext('2d'), d = x.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 120 + Math.random() * 30; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); x.filter = 'blur(2px)'; x.drawImage(wn, 0, 0); }
+const waxBump = new THREE.CanvasTexture(wn); waxBump.wrapS = waxBump.wrapT = THREE.RepeatWrapping; waxBump.repeat.set(3, 3);
+const waxMat = new THREE.MeshPhysicalMaterial({ color: 0xE8DBD3, roughness: .44, clearcoat: .65, clearcoatRoughness: .28, sheen: .5, sheenColor: 0xFFF4EE, sheenRoughness: .6, bumpMap: waxBump, bumpScale: .35, envMap: env, envMapIntensity: .35 });
+const waxGeo = new THREE.ExtrudeGeometry(ws, { depth: .003, bevelEnabled: true, bevelThickness: .014, bevelSize: .016, bevelSegments: 16, curveSegments: 1 });
+const wax = new THREE.Mesh(waxGeo, waxMat); wax.castShadow = wax.receiveShadow = true; seal.add(wax);
+const TOP = .003 + .014;
+const ring = new THREE.Mesh(new THREE.TorusGeometry(RIN, .0058, 28, 240), waxMat); ring.scale.z = .7; ring.position.z = TOP - .0006; ring.castShadow = true; seal.add(ring);
+const goldA = T('seal-gold.png', false), goldH = T('seal-gold-h.png', false);
+const mono = new THREE.Mesh(new THREE.PlaneGeometry(RIN * 2.42, RIN * 2.42),
+  new THREE.MeshStandardMaterial({ color: 0xD6B87C, metalness: 1, roughness: .3, alphaMap: goldA, alphaTest: .5, bumpMap: goldH, bumpScale: 5, envMap: env, envMapIntensity: 1.15 }));
+mono.position.z = TOP + .0003; seal.add(mono);
 function placeSeal() { // rides on the left flap at the seal's centre
-  const f = FL.left, d = sx - f.hinge[0], b = f.bend / f.D, th = f.theta;
-  let u, z, ang;
-  if (Math.abs(b) < 1e-5) { u = d * Math.cos(th); z = d * Math.sin(th); ang = th; }
-  else { u = (Math.sin(th + b * d) - Math.sin(th)) / b; z = (Math.cos(th) - Math.cos(th + b * d)) / b; ang = th + b * d; }
-  seal.position.set(f.hinge[0] + u, sy, f.z + z + .0092);
-  seal.rotation.set(0, -ang, 0);
-  seal.position.x -= 0; // seal centre is the rotation pivot
+  const q = posePoint(FL.left, sx, sy), n = new THREE.Vector3(q[3], q[4], q[5]).normalize();
+  seal.position.set(q[0], q[1], q[2]).addScaledVector(n, .0144);
+  seal.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
 }
-seal.geometry.translate(0, 0, 0);
 placeSeal();
 
 /* accumulation: average N jittered passes */
@@ -243,10 +256,26 @@ const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadGeo = new 
 const addMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, wgt: { value: 1 } }, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
   fragmentShader: 'uniform sampler2D tex; uniform float wgt; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(tex, vUv).rgb * wgt, 1.); }' });
-const outMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: acc.texture } }, toneMapped: true,
+const outMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: acc.texture }, bl: { value: null }, bk: { value: 1.55 } }, toneMapped: true,
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  fragmentShader: 'uniform sampler2D tex; varying vec2 vUv; void main(){ vec2 q = (vUv - .5) * vec2(.75, 1.); float v = mix(1., .9, smoothstep(.22, .72, length(q))); gl_FragColor = vec4(texture2D(tex, vUv).rgb * v, 1.); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+  fragmentShader: 'uniform sampler2D tex, bl; uniform float bk; varying vec2 vUv; void main(){ vec2 q = (vUv - .5) * vec2(.75, 1.); float v = mix(1., .9, smoothstep(.22, .72, length(q))); gl_FragColor = vec4(texture2D(tex, vUv).rgb * v + texture2D(bl, vUv).rgb * bk, 1.); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
 const addScene = new THREE.Scene(); addScene.add(new THREE.Mesh(quadGeo, addMat));
+const BW = W >> 1, BH = H >> 1, bA = new THREE.WebGLRenderTarget(BW, BH, rtOpt), bB = new THREE.WebGLRenderTarget(BW, BH, rtOpt);
+const vsq = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const brightMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: acc.texture }, thr: { value: 1.06 } }, vertexShader: vsq,
+  fragmentShader: 'uniform sampler2D tex; uniform float thr; varying vec2 vUv; void main(){ vec3 c = texture2D(tex, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * max(l - thr, 0.) / max(l, 1e-4), 1.); }' });
+const blurMat = new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: vsq,
+  fragmentShader: 'uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 s = vec3(0.); float w = 0.; for (int i = -8; i <= 8; i++) { float k = exp(-float(i*i) / 24.); s += texture2D(tex, vUv + dir * float(i)).rgb * k; w += k; } gl_FragColor = vec4(s / w, 1.); }' });
+const fsq = new THREE.Mesh(quadGeo, brightMat), fsScene = new THREE.Scene(); fsScene.add(fsq);
+function pass(mat, target) { fsq.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, quadCam); }
+function bloom() {
+  brightMat.uniforms.tex.value = acc.texture; pass(brightMat, bA);
+  for (const sp of [1.0, 2.0]) {
+    blurMat.uniforms.tex.value = bA.texture; blurMat.uniforms.dir.value.set(sp / BW, 0); pass(blurMat, bB);
+    blurMat.uniforms.tex.value = bB.texture; blurMat.uniforms.dir.value.set(0, sp / BH); pass(blurMat, bA);
+  }
+  outMat.uniforms.bl.value = bA.texture;
+}
 const outScene = new THREE.Scene(); outScene.add(new THREE.Mesh(quadGeo, outMat));
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.03;
 
@@ -254,31 +283,30 @@ renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 
 const inout = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
 const camBase = (() => { const fov = THREE.MathUtils.degToRad(cam.fov), visH = Math.min(EH, EW / (W / H)); return visH / 2 / Math.tan(fov / 2); })();
 function setTime(t) {
-  // 1 · gold light from the seal out through the embossed roses
-  U.uGold.value = ss(0, .4, t) * (1 - ss(1.55, 2.25, t));
-  U.uReach.value = inout(0, 1.8, t) * 1.35;
-  U.uSheen.value = -1.2 + inout(.5, 1.7, t) * 2.6;
+  // 1 · light pours out of the seal and slowly fills the whole embossed pattern, glows, a sheen passes, it settles
+  U.uGold.value = ss(0, .5, t);
+  U.uReach.value = inout(0, 2.3, t) * 1.45;
+  U.uSheen.value = -1.3 + inout(1.1, 2.5, t) * 2.8;
   // 2 · side flaps lift together (seal rides on the left one), the paper lagging into a soft curve
   const fl = (f, a, b) => { const k = ss(a, b, t); f.theta = f.r0 + k * (Math.PI * .992 - f.r0); f.bend = -Math.sin(k * Math.PI) * .5; };
-  fl(FL.left, 1.65, 3.85); fl(FL.right, 1.8, 4.0);
+  fl(FL.left, 2.5, 4.7); fl(FL.right, 2.65, 4.85);
   // 3 · top and bottom fold back
-  fl(FL.top, 3.05, 5.0); fl(FL.bottom, 3.2, 5.15);
+  fl(FL.top, 3.9, 5.85); fl(FL.bottom, 4.05, 6.0);
   for (const f of Object.values(FL)) { pose(f); poseEdges(f); }
   placeSeal();
   // 4 · the card is lifted out and tilts toward us; a light passes over the foil
-  const lift = inout(4.7, 6.1, t);
-  card.position.z = .0008 + lift * .11; card.rotation.x = Math.sin(lift * Math.PI) * .07 + lift * .015;
-  glint.intensity = Math.sin(clamp((t - 5.0) / 1.5) * Math.PI) * 1.4;
-  glint.position.set(-.6 + clamp((t - 5.0) / 1.5) * 1.2, .6, .45);
-  // camera: ease back to watch the flaps land, then glide in to the gold arch
-  const back = inout(1.4, 3.9, t) * (1 - inout(5.3, 7.3, t));
-  const push = inout(5.3, 7.3, t);
-  const dist = camBase * (1 + back * .55) * (1 - push * .66);
-  const ty = push * (CH / 2 - CH * .307) ;
-  // a gentle three-quarter tilt while the flaps stand up, so they read as paper in space, then back overhead for the card
-  const tilt = (inout(1.4, 3.1, t) - inout(4.4, 5.6, t)) * .5;
-  const cy0 = ty - back * .05;
-  cam.position.set(0, cy0 - Math.sin(tilt) * (dist + .02), Math.cos(tilt) * (dist + .02));
+  const lift = inout(5.55, 6.95, t);
+  card.position.z = .0008 + lift * .11; card.rotation.x = Math.sin(lift * Math.PI) * .07;
+  glint.intensity = Math.sin(clamp((t - 5.85) / 1.5) * Math.PI) * 1.4;
+  glint.position.set(-.6 + clamp((t - 5.85) / 1.5) * 1.2, .6, .45);
+  // camera: ease back to watch the flaps land, a gentle three-quarter tilt while they stand up,
+  // then settle square over the card until its face fills the frame exactly (the website takes over from here)
+  const back = inout(2.2, 4.8, t), push = inout(6.15, 8.15, t);
+  const fov = THREE.MathUtils.degToRad(cam.fov), dEnd = card.position.z + .0035 + (CH * .985) / 2 / Math.tan(fov / 2);
+  const dist = (camBase * (1 + back * .55)) * (1 - push) + dEnd * push;
+  const tilt = (inout(2.2, 3.9, t) - inout(5.25, 6.45, t)) * .5;
+  const cy0 = -back * .05 * (1 - push);
+  cam.position.set(0, cy0 - Math.sin(tilt) * dist, Math.cos(tilt) * dist);
   cam.up.set(0, 1, 0); cam.lookAt(0, cy0 + Math.sin(tilt) * .06, 0);
 }
 window.setTime = setTime; window.FL = FL; window.__card = card;
@@ -300,6 +328,7 @@ window.frame = (t, n = 8) => {
     renderer.setRenderTarget(acc); renderer.autoClear = false; renderer.render(addScene, quadCam); renderer.autoClear = true;
   }
   cam.clearViewOffset();
+  bloom();
   renderer.setRenderTarget(null); renderer.render(outScene, quadCam);
   return renderer.domElement.toDataURL('image/jpeg', .93);
 };
