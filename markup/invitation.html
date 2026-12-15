@@ -1,21 +1,10 @@
 <!-- ============ OPENING: filmed envelope → sink into the seal ============ -->
 <div id="splash" role="dialog" aria-label="Sealed invitation">
   <div class="pre" id="pre" aria-hidden="true"><span class="pre-m">P<i>&amp;</i>A</span><span class="pre-bar"><i id="prebar"></i></span></div>
-  <div class="vf"><div class="st">
-    <div class="ce" id="ce" aria-hidden="true">
-      <div class="ce-pocket"></div>
-      <div class="ce-card"><i class="csh"></i><img src="assets/env/card.webp" alt=""><i class="glint"></i></div>
-      <div class="ce-sh sh-bottom"><i></i></div>
-      <div class="ce-flap f-bottom"><div class="ce-face front"><i class="shade"></i></div><div class="ce-face back"><i class="shade"></i></div></div>
-      <div class="ce-sh sh-top"><i></i></div>
-      <div class="ce-flap f-top"><div class="ce-face front"><i class="shade"></i></div><div class="ce-face back"><i class="shade"></i></div></div>
-      <div class="ce-sh sh-right"><i></i></div>
-      <div class="ce-flap f-right"><div class="ce-face front"><i class="shade"></i></div><div class="ce-face back"><i class="shade"></i></div></div>
-      <div class="ce-sh sh-left"><i></i></div>
-      <div class="ce-flap f-left"><div class="ce-face front"><i class="shade"></i></div><div class="ce-face back"><i class="shade"></i></div><img class="ce-seal" src="assets/env/seal.webp" alt=""></div>
-    </div>
-    <div class="fglow" id="fglow"><i class="fg-gold"></i><i class="fg-sheen"></i><i class="fg-edge"></i></div>
-  </div><div class="halo" aria-hidden="true"><i class="ring"></i><i class="orbit"></i><i class="orbit o2"></i></div></div>
+  <div class="vf">
+    <video id="film" poster="assets/env/poster.jpg" playsinline muted preload="auto" aria-hidden="true"><source src="assets/env/opening.mp4" type="video/mp4"><source src="assets/env/opening.webm" type="video/webm"></video>
+    <div class="halo" aria-hidden="true"><i class="ring"></i><i class="orbit"></i><i class="orbit o2"></i></div>
+  </div>
   <div class="dust" id="dust"></div>
   <div class="wash" id="wash"></div>
   <button id="tap" aria-label="Open the invitation"><span class="tapl">Tap the seal to open</span></button>
