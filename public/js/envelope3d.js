@@ -15,7 +15,8 @@ export function createEnvelope(host, opts) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.06;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(0xEAD8CF);
@@ -28,25 +29,25 @@ export function createEnvelope(host, opts) {
   const tex = (f, srgb = true) => { const t = loader.load(base + f); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
   /* light: key from top-left like the photograph, soft sky fill */
-  const key = new THREE.DirectionalLight(0xFFF8F0, 2.45);
+  const key = new THREE.DirectionalLight(0xFFFCF6, 2.45);
   key.position.set(-0.55, 0.75, 1.6);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.1, far: 4 });
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.002; key.shadow.radius = 5;
   scene.add(key);
-  const hemi = new THREE.HemisphereLight(0xFFFDF8, 0xEFE6DC, 1.3);
+  const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xF1ECE8, 1.32);
   scene.add(hemi);
-  const glowLight = new THREE.DirectionalLight(0xFFE6BC, 0);   // light escaping from inside
+  const glowLight = new THREE.DirectionalLight(0xFFF1DC, 0);   // light escaping from inside
   glowLight.position.set(0.3, -0.4, 2);
   scene.add(glowLight);
 
   /* soft environment so metal gold has something to reflect */
   const envCanvas = document.createElement('canvas'); envCanvas.width = 256; envCanvas.height = 128;
   const ec = envCanvas.getContext('2d'); const gr = ec.createLinearGradient(0, 0, 0, 128);
-  gr.addColorStop(0, '#fffaf0'); gr.addColorStop(.45, '#f6e6c8'); gr.addColorStop(.55, '#c9a878'); gr.addColorStop(1, '#7a6048');
+  gr.addColorStop(0, '#fffdf6'); gr.addColorStop(.34, '#f3e2bf'); gr.addColorStop(.5, '#8f6f45'); gr.addColorStop(.62, '#d9bd8a'); gr.addColorStop(1, '#4a3726');
   ec.fillStyle = gr; ec.fillRect(0, 0, 256, 128);
-  ec.fillStyle = 'rgba(255,255,255,.9)'; ec.fillRect(40, 18, 60, 22); ec.fillRect(170, 30, 30, 14);
+  ec.fillStyle = 'rgba(255,255,255,.95)'; ec.fillRect(30, 14, 70, 26); ec.fillRect(150, 22, 46, 18); ec.fillStyle = 'rgba(255,244,222,.8)'; ec.fillRect(206, 40, 30, 10); ec.fillRect(0, 50, 256, 4);
   const envTex = new THREE.CanvasTexture(envCanvas); envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envMap = pmrem.fromEquirectangular(envTex).texture;
@@ -55,22 +56,53 @@ export function createEnvelope(host, opts) {
   const table = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: 0xEDDCD3, roughness: 1 }));
   table.position.z = -0.006; table.receiveShadow = true; scene.add(table);
 
-  const liner = tex('liner.jpg'); liner.wrapS = liner.wrapT = THREE.RepeatWrapping;
-  const pocketLiner = liner.clone(); pocketLiner.repeat.set(EW / 0.16, EH / 0.16);
-  const pocket = new THREE.Mesh(new THREE.PlaneGeometry(EW, EH), new THREE.MeshStandardMaterial({ map: pocketLiner, roughness: .9 }));
+  const linerMaps = { map: tex('liner.jpg'), orm: tex('liner-orm.jpg', false) };
+  for (const t of Object.values(linerMaps)) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  function linerMat(w, h, side) {
+    const rep = (t) => { const c = t.clone(); c.repeat.set(w / 0.2, h / 0.2); return c; };
+    const o = rep(linerMaps.orm);
+    return new THREE.MeshStandardMaterial({ map: rep(linerMaps.map), roughnessMap: o, metalnessMap: o, bumpMap: o, bumpScale: 1.2,
+      roughness: 1, metalness: 1, envMap, envMapIntensity: .14, side: side || THREE.FrontSide });
+  }
+  const pocket = new THREE.Mesh(new THREE.PlaneGeometry(EW, EH), linerMat(EW, EH));
   pocket.receiveShadow = true; scene.add(pocket);
 
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8 * 16 / 9),
-    new THREE.MeshStandardMaterial({ map: tex('card.jpg'), roughness: .85, emissive: 0xFFF1D6, emissiveIntensity: 0 }));
-  card.position.z = 0.003; card.castShadow = card.receiveShadow = true; scene.add(card);
+  const CW = 0.8, CHh = 0.8 * 2134 / 1200, cardShape = new THREE.Shape();
+  {
+    const rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+    const per = [[-CW / 2, -CHh / 2], [CW / 2, -CHh / 2], [CW / 2, CHh / 2], [-CW / 2, CHh / 2]];
+    let n = 0;
+    for (let e = 0; e < 4; e++) {
+      const [x0, y0] = per[e], [x1, y1] = per[(e + 1) % 4], len = Math.hypot(x1 - x0, y1 - y0);
+      const steps = Math.round(len / 0.0035), nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+      for (let i = 0; i < steps; i++, n++) {
+        const t = i / steps, d = (rnd(n) * .55 + rnd(n * .37 + 3) * .45) * 0.0032 * Math.min(1, Math.min(t, 1 - t) * 40 + .2);
+        const x = x0 + (x1 - x0) * t + nx * d, y = y0 + (y1 - y0) * t + ny * d;
+        n === 0 ? cardShape.moveTo(x, y) : cardShape.lineTo(x, y);
+      }
+    }
+  }
+  const cardGeo = new THREE.ExtrudeGeometry(cardShape, { depth: 0.0042, bevelEnabled: false, curveSegments: 1 });
+  { const p = cardGeo.attributes.position, uv = cardGeo.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / CW + .5, p.getY(i) / CHh + .5); }
+  const cardMat = new THREE.MeshStandardMaterial({ map: tex('card.jpg'), bumpMap: tex('card-h.jpg', false), bumpScale: 1.4, roughness: .92, emissive: 0xFFF3DE, emissiveIntensity: 0 });
+  const cardEdge = new THREE.MeshStandardMaterial({ color: 0xEDE4D6, roughness: 1 });
+  const card = new THREE.Group();
+  const cardBody = new THREE.Mesh(cardGeo, [cardMat, cardEdge]);
+  cardBody.castShadow = cardBody.receiveShadow = true; card.add(cardBody);
+  const foilTex = tex('card-foil.jpg', false);
+  const foilMat = new THREE.MeshStandardMaterial({ color: 0xE2BF7E, metalness: 1, roughness: .2, alphaMap: foilTex, alphaTest: .5, bumpMap: foilTex, bumpScale: .9, envMap, envMapIntensity: 1.15 });
+  const foilMesh = new THREE.Mesh(new THREE.PlaneGeometry(CW, CHh), foilMat);
+  foilMesh.position.z = 0.0042 + 0.00025; card.add(foilMesh);
+  card.position.z = 0.0004; scene.add(card);
 
   /* shared uniforms for the gold light running through the embossed roses */
   const U = { uReach: { value: 0 }, uSheen: { value: -1 }, uGold: { value: 0 }, uCenter: { value: new THREE.Vector2(SEAL.x, SEAL.y) } };
 
   function flapMaterial(name, box) {
     const m = new THREE.MeshStandardMaterial({
-      map: tex(name + '.jpg'), bumpMap: tex(name + '-hg.png', false), bumpScale: 2.2,
-      roughness: .88, metalness: 0, emissive: 0xD9A653, emissiveMap: tex(name + '-hg.png', false), emissiveIntensity: 1,
+      map: tex(name + '.jpg'), bumpMap: tex(name + '-hg.jpg', false), bumpScale: 2.0,
+      roughness: .88, metalness: 0, emissive: 0xD9A653, emissiveMap: tex(name + '-hg.jpg', false), emissiveIntensity: 1,
     });
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U, { uBox: { value: new THREE.Vector4(box[0], box[1], box[2], box[3]) } });
@@ -92,12 +124,13 @@ export function createEnvelope(host, opts) {
 
   /* flap outlines in photo px — hinge edge first */
   const FL = {
-    bottom: { pts: [[0, 1280], [720, 1280], [338, 690]], box: [0, 600, 720, 1280], hinge: 'bottom', z: 0.005 },
-    top: { pts: [[0, 0], [720, 0], [338, 600]], box: [0, 0, 720, 700], hinge: 'top', z: 0.009 },
-    right: { pts: [[720, 0], [720, 1280], [236, 644]], box: [226, 0, 720, 1280], hinge: 'right', z: 0.016 },
-    left: { pts: [[0, 0], [0, 1280], [440, 644]], box: [0, 0, 450, 1280], hinge: 'left', z: 0.022 },
+    bottom: { pts: [[0, 1280], [720, 1280], [338, 690]], box: [0, 600, 720, 1280], hinge: 'bottom', z: 0.0095 },
+    top: { pts: [[0, 0], [720, 0], [338, 600]], box: [0, 0, 720, 700], hinge: 'top', z: 0.0135 },
+    right: { pts: [[720, 0], [720, 1280], [236, 644]], box: [226, 0, 720, 1280], hinge: 'right', z: 0.0205 },
+    left: { pts: [[0, 0], [0, 1280], [440, 644]], box: [0, 0, 450, 1280], hinge: 'left', z: 0.0265 },
   };
   const flaps = {}, aoStrips = [];
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xFFFDF8, transparent: true, opacity: .55, depthWrite: false });
   const ac = document.createElement('canvas'); ac.width = 64; ac.height = 4;
   const ax = ac.getContext('2d'), ag = ax.createLinearGradient(0, 0, 64, 0);
   ag.addColorStop(0, 'rgba(255,255,255,1)'); ag.addColorStop(.25, 'rgba(255,255,255,.45)'); ag.addColorStop(1, 'rgba(255,255,255,0)');
@@ -125,12 +158,11 @@ export function createEnvelope(host, opts) {
       uv.setXY(i, (wx - bx0) / (bx1 - bx0), (wy - by0) / (by1 - by0));
     }
     const front = new THREE.Mesh(geo, flapMaterial(name, [bx0, by0, bx1 - bx0, by1 - by0]));
-    const lt = liner.clone(); lt.repeat.set((bx1 - bx0) / 0.16, (by1 - by0) / 0.16);
-    const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: lt, roughness: .9, side: THREE.BackSide }));
+    const back = new THREE.Mesh(geo, linerMat(bx1 - bx0, by1 - by0, THREE.BackSide));
     back.position.z = -0.0006;
     for (const m of [front, back]) { m.castShadow = true; m.receiveShadow = true; pivot.add(m); }
     // soft contact shadow cast onto the layer below, along both free edges
-    const below = f.z - ({ left: 0.016, right: 0.009, top: 0.005, bottom: 0.0 }[name]);
+    const below = f.z - ({ left: 0.0125, right: 0.0065, top: 0.0085, bottom: 0.0 }[name]);
     if (name !== 'bottom') for (const [A, B] of [[P[1], a1], [a2, P[0]]]) {
       const dir = B.clone().sub(A), nrm = new THREE.Vector2(dir.y, -dir.x).normalize();
       const mid = A.clone().add(B).multiplyScalar(.5), c = P[0].clone().add(P[1]).add(tip).multiplyScalar(1 / 3);
@@ -141,6 +173,10 @@ export function createEnvelope(host, opts) {
       g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 0, 1, 0, 1, 0], 2));
       g.setIndex([0, 1, 2, 0, 2, 3]);
       const sm = new THREE.Mesh(g, aoMat); sm.renderOrder = 2; pivot.add(sm); aoStrips.push(sm);
+      const eg = new THREE.BufferGeometry(), ew = 0.0016, inn = nrm.clone().multiplyScalar(-ew);
+      eg.setAttribute('position', new THREE.Float32BufferAttribute([A, B, B.clone().add(inn), A.clone().add(inn)].flatMap(v => [v.x, v.y, 0.0003]), 3));
+      eg.setIndex([0, 1, 2, 0, 2, 3]);
+      pivot.add(new THREE.Mesh(eg, edgeMat));
     }
     scene.add(pivot);
     flaps[name] = pivot;
@@ -183,7 +219,7 @@ export function createEnvelope(host, opts) {
   seal.position.set(SEAL.x + EW / 2, SEAL.y, 0.0146);
 
   /* framing: cover on phones, contain (with the table around) on wide screens */
-  const cam = { push: 0, lift: 0 };
+  const cam = { push: 0, lift: 0, ty: 0 };
   function frame() {
     const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight;
     renderer.setSize(w, h, false);
@@ -192,8 +228,8 @@ export function createEnvelope(host, opts) {
     let visH = aspect < .8 ? Math.min(EH, EW / aspect) * 1.0 : EH * 1.1;
     const fov = THREE.MathUtils.degToRad(camera.fov);
     let dist = visH / 2 / Math.tan(fov / 2);
-    camera.position.set(0, -cam.lift, dist * (1 - cam.push) + 0.02);
-    camera.lookAt(0, cam.lift * .2, 0);
+    camera.position.set(0, cam.ty - cam.lift, dist * (1 - cam.push) + 0.02);
+    camera.lookAt(0, cam.ty + cam.lift * .2, 0);
     camera.updateProjectionMatrix();
     return { dist, visH };
   }
@@ -213,6 +249,7 @@ export function createEnvelope(host, opts) {
 
   /* ready once every texture has arrived */
   const ready = new Promise(res => { THREE.DefaultLoadingManager.onLoad = () => res(); });
+  THREE.DefaultLoadingManager.onProgress = (u, a, b) => { if (opts.onProgress) opts.onProgress(a / b); };
   ready.then(() => { gsap.to([ring.material, ringBase.material], { opacity: (i) => i ? .5 : 1, duration: 1.4, delay: .3 }); });
 
   function open() {
@@ -222,25 +259,29 @@ export function createEnvelope(host, opts) {
       tl.to([ring.material, ringBase.material], { opacity: 0, duration: .5 }, 0)
         // 1 · gold light runs outward through the embossed roses
         .to(U.uGold, { value: 1, duration: .5, ease: 'sine.out' }, 0)
-        .fromTo(U.uReach, { value: 0 }, { value: 1.3, duration: 1.9, ease }, 0)
-        .fromTo(U.uSheen, { value: -1.1 }, { value: 1.2, duration: 1.4, ease: 'sine.inOut' }, .5)
-        // 2 · side flaps lift away together, the seal leaves with the left one
-        .to(aoMat, { opacity: 0, duration: .35 }, 1.7)
-        .to(cam, { push: -.42, duration: 2.3, ease: 'sine.inOut' }, 1.6)
-        .to(flaps.left.rotation, { y: -Math.PI * .985, duration: 1.7, ease }, 1.7)
-        .to(flaps.right.rotation, { y: Math.PI * .985, duration: 1.7, ease }, 1.8)
-        .to(flaps.left.position, { z: 0.03, duration: .85, ease: 'sine.out', yoyo: true, repeat: 1 }, 1.7)
-        .to(U.uGold, { value: .35, duration: 1.4 }, 2.0)
-        .to(glowLight, { intensity: 0.35, duration: 1.2 }, 2.1)
-        // 3 · top and bottom fold back
-        .to(flaps.top.rotation, { x: -Math.PI * .985, duration: 1.5, ease }, 2.75)
-        .to(flaps.bottom.rotation, { x: Math.PI * .985, duration: 1.5, ease }, 2.85)
-        // 4 · the card rises into warm light, we move in
-        .to(card.position, { z: 0.09, duration: 1.8, ease: 'power2.out' }, 3.9)
-        .to(card.rotation, { x: .04, duration: 1.8, ease: 'sine.inOut' }, 3.9)
-        .to(glowLight, { intensity: .8, duration: 1.4 }, 3.8)
-        .to(card.material, { emissiveIntensity: .16, duration: 1.4, ease: 'power1.in' }, 4.2)
-        .to(cam, { push: .4, duration: 2.1, ease: 'power2.inOut' }, 3.9);
+        .fromTo(U.uReach, { value: 0 }, { value: 1.3, duration: 1.8, ease }, 0)
+        .fromTo(U.uSheen, { value: -1.1 }, { value: 1.2, duration: 1.3, ease: 'sine.inOut' }, .45)
+        // 2 · side flaps lift away together, the seal leaves with the left one; we ease back to see them land
+        .to(aoMat, { opacity: 0, duration: .35 }, 1.45)
+        .to(cam, { push: -.4, duration: 2.1, ease: 'sine.inOut' }, 1.35)
+        .to(flaps.left.rotation, { y: -Math.PI * .985, duration: 1.6, ease }, 1.45)
+        .to(flaps.right.rotation, { y: Math.PI * .985, duration: 1.6, ease }, 1.55)
+        .to(flaps.left.position, { z: 0.045, duration: .8, ease: 'sine.out', yoyo: true, repeat: 1 }, 1.45)
+        .to(U.uGold, { value: .3, duration: 1.3 }, 1.8)
+        // 3 · top and bottom fold back onto the table
+        .to(flaps.top.rotation, { x: -Math.PI * .985, duration: 1.4, ease }, 2.4)
+        .to(flaps.bottom.rotation, { x: Math.PI * .985, duration: 1.4, ease }, 2.5)
+        .to(flaps.top.position, { z: 0.03, duration: .7, ease: 'sine.out', yoyo: true, repeat: 1 }, 2.4)
+        .to(flaps.bottom.position, { z: 0.03, duration: .7, ease: 'sine.out', yoyo: true, repeat: 1 }, 2.5)
+        // 4 · the card is lifted out like a hand picks it up; a light passes over it and the foil answers
+        .to(card.position, { z: 0.13, duration: 1.9, ease: 'power2.out' }, 3.3)
+        .to(card.rotation, { x: .09, z: -.018, duration: 1.0, ease: 'sine.out' }, 3.3)
+        .to(card.rotation, { x: .015, z: 0, duration: 1.2, ease: 'sine.inOut' }, 4.3)
+        .fromTo(key.position, { x: -0.55, y: 0.75 }, { x: 0.85, y: 0.45, duration: 2.0, ease: 'sine.inOut' }, 3.4)
+        .to(glowLight, { intensity: .55, duration: 1.4 }, 3.4)
+        // 5 · we glide in to the gold arch at the top of the card
+        .to(cam, { push: .58, ty: 0.27 * 1.0, duration: 2.3, ease: 'power2.inOut' }, 3.6)
+        .to(cardMat, { emissiveIntensity: .12, duration: 1.2, ease: 'power1.in' }, 4.6);
       api.timeline = tl;
     });
   }
